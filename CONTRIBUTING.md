@@ -1,89 +1,92 @@
+```text
 beostride/
+│
 ├── database/
-│   ├── schema.sql                # Kreiranje tabela: users, runners, volunteers, positions, emergencies, race_info, posts
-│   └── seed.sql                  # Test podaci (demo nalozi, trkači, volonteri, ruta, informacije i početni blog postovi)
+│   ├── schema.sql                 # Kreiranje svih potrebnih tabela
+│   └── seed.sql                   # Test podaci i demo nalozi
 │
 ├── backend/
 │   ├── php/
 │   │   ├── config/
-│   │   │   └── db.php            # Konekcija na MariaDB i CORS/zaglavlja
+│   │   │   └── db.php             # Konekcija sa bazom i CORS zaglavlja
 │   │   ├── auth/
-│   │   │   ├── login.php         # Prijava i provera lozinke (hash)
-│   │   │   ├── register.php      # Registracija korisnika
-│   │   │   └── session.php       # Provera uloge i sesije
+│   │   │   ├── login.php          # Prijava korisnika i provera lozinke
+│   │   │   ├── register.php       # Registracija korisnika
+│   │   │   └── session.php        # Provera sesije i korisničke uloge
 │   │   ├── race/
-│   │   │   ├── info.php          # Javne informacije o trci, rezultati i proseci
-│   │   │   ├── route.php         # Podaci o ruti i deonicama
-│   │   │   ├── posts.php         # Javno čitanje objavljenih blog postova (lista i pojedinačni post)
-│   │   │   └── contact.php       # Obrada kontakt forme
+│   │   │   ├── info.php           # Informacije o trci, rezultati i proseci
+│   │   │   ├── route.php          # Podaci o ruti i deonicama
+│   │   │   ├── posts.php          # Prikaz objavljenih blog postova
+│   │   │   └── contact.php        # Obrada kontakt forme
 │   │   ├── runner/
-│   │   │   └── stats.php         # Lični prosek (tempo/brzina) i poređenje sa ostalima
+│   │   │   └── stats.php          # Lični prosek i poređenje sa ostalim trkačima
 │   │   ├── volunteer/
-│   │   │   └── off_route.php     # Provera izlaska trkača sa rute
+│   │   │   └── off_route.php      # Provera izlaska trkača sa rute
 │   │   ├── emergency/
-│   │   │   ├── create.php        # Slanje hitnog poziva (trkač / volonter)
-│   │   │   ├── update.php        # Promena statusa (poslat / preuzet / zatvoren)
-│   │   │   └── list.php          # Pregled aktivnih i ranijih poziva
+│   │   │   ├── create.php         # Slanje hitnog poziva
+│   │   │   ├── update.php         # Promena statusa hitnog poziva
+│   │   │   └── list.php           # Pregled aktivnih i ranijih poziva
 │   │   └── admin/
-│   │       ├── users.php         # CRUD korisnika i dodela uloga
-│   │       ├── runners.php       # Evidencija trkača i startni brojevi
-│   │       ├── volunteers.php    # Evidencija volontera, deonice, kontakt
-│   │       ├── race_info.php     # Izmena termina, tekstova, rezultata i proseka
-│   │       └── posts.php         # CRUD blog postova: dodavanje novog, izmena i brisanje starih objava
+│   │       ├── users.php          # Upravljanje korisnicima i ulogama
+│   │       ├── runners.php        # Evidencija trkača i startnih brojeva
+│   │       ├── volunteers.php     # Evidencija volontera i njihovih deonica
+│   │       ├── race_info.php      # Izmena informacija o trci i rezultata
+│   │       └── posts.php          # Dodavanje, izmena i brisanje blog postova
 │   │
 │   └── python-api/
-│       ├── app.py                # Glavni entrypoint API servisa (FastAPI / Flask)
+│       ├── app.py                 # Glavna ulazna tačka API servisa
 │       ├── routes/
-│       │   ├── positions.py      # Prijem i čitanje GPS pozicija uživo
-│       │   └── geofence.py       # Logika detekcije izlaska sa rute
-│       ├── requirements.txt      # Python zavisnosti
-│       └── .env.example          # Primer promenljivih okruženja
+│       │   ├── positions.py       # Prijem i čitanje GPS pozicija uživo
+│       │   └── geofence.py        # Detekcija izlaska sa rute
+│       ├── requirements.txt       # Python zavisnosti
+│       └── .env.example           # Primer konfiguracije okruženja
 │
 ├── src/
-│   ├── assets/                   # Slike, ikone, logotipi, slike za blog objave
+│   ├── assets/                    # Slike, ikone i logotipi
 │   ├── components/
-│   │   ├── Navbar.jsx            # Navigacija prilagođena ulozi i stanju prijave (uključujući Blog/Vesti)
-│   │   ├── ProtectedRoute.jsx    # Zaštita ruta prema ulozi (runner, volunteer, admin)
-│   │   ├── MapView.jsx           # Komponenta mape, rute, markera i hitnih poziva
-│   │   ├── EmergencyButton.jsx   # Brzo označavanje hitnog slučaja sa lokacijom
-│   │   └── PostCard.jsx          # Kartica blog posta na javnom sajtu (naslov, datum, kratak opis)
+│   │   ├── Navbar.jsx             # Navigacija aplikacije
+│   │   ├── ProtectedRoute.jsx     # Zaštita stranica prema korisničkoj ulozi
+│   │   ├── MapView.jsx            # Mapa, ruta, markeri i hitni pozivi
+│   │   ├── EmergencyButton.jsx    # Dugme za prijavu hitnog slučaja
+│   │   └── PostCard.jsx            # Kartica blog objave
 │   ├── context/
-│   │   └── AuthContext.jsx       # Sesija u localStorage / sessionStorage i trenutna uloga
+│   │   └── AuthContext.jsx        # Upravljanje sesijom i korisničkom ulogom
 │   ├── pages/
 │   │   ├── public/
-│   │   │   ├── HomePage.jsx      # Početna (hero) sa osnovnim informacijama i najnovijim objavama
-│   │   │   ├── AboutPage.jsx     # O maratonu i o timu/organizaciji
-│   │   │   ├── RoutePage.jsx     # Prikaz rute maratona na mapi
-│   │   │   ├── InfoPage.jsx      # Vremena održavanja i proseci (tokom / posle trke)
-│   │   │   ├── BlogPage.jsx      # Javna stranica sa svim objavljenim postovima
+│   │   │   ├── HomePage.jsx       # Početna stranica
+│   │   │   ├── AboutPage.jsx      # Informacije o maratonu i organizaciji
+│   │   │   ├── RoutePage.jsx      # Prikaz rute maratona
+│   │   │   ├── InfoPage.jsx       # Informacije o trci i rezultatima
+│   │   │   ├── BlogPage.jsx       # Lista objavljenih blog postova
 │   │   │   ├── PostDetailPage.jsx # Prikaz pojedinačnog blog posta
-│   │   │   ├── ContactPage.jsx   # Kontakt forma + JS validacija
-│   │   │   ├── GuestMapPage.jsx  # Mapa za goste (trkači i volonteri bez ličnih podataka)
-│   │   │   ├── LoginPage.jsx     # Prijava
-│   │   │   └── RegisterPage.jsx  # Registracija
+│   │   │   ├── ContactPage.jsx    # Kontakt forma i validacija
+│   │   │   ├── GuestMapPage.jsx   # Javna mapa bez ličnih podataka
+│   │   │   ├── LoginPage.jsx      # Prijava korisnika
+│   │   │   └── RegisterPage.jsx   # Registracija korisnika
 │   │   ├── runner/
-│   │   │   ├── RunnerMapPage.jsx # Svoja GPS pozicija, ruta, ostali trkači (sakrivanje), volonteri
-│   │   │   └── RunnerStatsPage.jsx # Lični prosek i poređenje sa prosekom svih trkača
+│   │   │   ├── RunnerMapPage.jsx  # GPS pozicija, ruta i ostali trkači
+│   │   │   └── RunnerStatsPage.jsx # Lična statistika i poređenje proseka
 │   │   ├── volunteer/
-│   │   │   └── VolunteerMapPage.jsx # Ostali volonteri, svi trkači, obaveštenje o izlasku sa rute
+│   │   │   └── VolunteerMapPage.jsx # Mapa trkača i praćenje rute
 │   │   └── admin/
-│   │       ├── AdminDashboard.jsx   # Glavni pregled admin panela
-│   │       ├── ManageUsers.jsx      # Korisnici i uloge
-│   │       ├── ManageRunners.jsx    # Trkači i startni brojevi
-│   │       ├── ManageVolunteers.jsx # Volonteri, deonice, kontakt
-│   │       ├── ManageRaceInfo.jsx   # Termini, tekstovi, rezultati i proseci
-│   │       ├── ManagePosts.jsx      # Upravljanje blogom: novi post, izmena, brisanje starih postova
-│   │       └── ManageEmergencies.jsx # Svi hitni pozivi i zatvaranje
+│   │       ├── AdminDashboard.jsx    # Glavni pregled admin panela
+│   │       ├── ManageUsers.jsx       # Upravljanje korisnicima i ulogama
+│   │       ├── ManageRunners.jsx     # Upravljanje trkačima
+│   │       ├── ManageVolunteers.jsx  # Upravljanje volonterima
+│   │       ├── ManageRaceInfo.jsx    # Izmena informacija o trci
+│   │       ├── ManagePosts.jsx       # Upravljanje blog objavama
+│   │       └── ManageEmergencies.jsx # Pregled i zatvaranje hitnih poziva
 │   ├── services/
-│   │   ├── api.js                # Pozivi ka PHP backendu
-│   │   ├── postsApi.js           # Pozivi za javno čitanje i admin CRUD blog postova
-│   │   └── gpsApi.js             # Pozivi ka Python API-ju za GPS pozicije
+│   │   ├── api.js                 # Pozivi ka PHP backendu
+│   │   ├── postsApi.js            # Pozivi za upravljanje blog objavama
+│   │   └── gpsApi.js              # Pozivi ka Python GPS API-ju
 │   ├── styles/
-│   │   └── global.css            # Responzivni stilovi, flexbox i grid raspored
-│   ├── App.jsx                   # Definicija javnih (uključujući /blog i /blog/:slug) i zaštićenih ruta
-│   └── main.jsx                  # Ulazna tačka React aplikacije
+│   │   └── global.css             # Globalni i responzivni stilovi
+│   ├── App.jsx                    # Definicija aplikacionih ruta
+│   └── main.jsx                   # Ulazna tačka React aplikacije
 │
-├── .gitignore
-├── LICENSE
-├── Progress.md
-└── README.md
+├── .gitignore                     # Fajlovi isključeni iz Git-a
+├── LICENSE                        # Licenca projekta
+├── Progress.md                    # Praćenje napretka projekta
+└── README.md                      # Dokumentacija projekta
+```
