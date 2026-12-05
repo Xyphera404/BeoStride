@@ -92,7 +92,7 @@ main:focus { outline: none; }
 .header-inner { height: var(--header-h); display: flex; align-items: center; gap: 16px; }
 .wordmark { font-family: var(--font-display); font-weight: 800; font-style: italic; font-size: 1.9rem; letter-spacing: 0.02em; color: #fff; text-decoration: none; display: inline-flex; align-items: center; gap: 10px; text-transform: uppercase; }
 .wordmark:hover { color: #fff; }
-.wordmark b { color: var(--lime); font-weight: 800; }
+.wordmark span b { color: var(--lime); font-weight: 800; }
 .wordmark { flex: none; white-space: nowrap; }
 .wordmark svg { width: 30px; height: 30px; flex: none; }
 .nav { display: flex; gap: 0; flex: 1; justify-content: center; }

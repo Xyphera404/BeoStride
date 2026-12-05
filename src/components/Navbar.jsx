@@ -36,7 +36,7 @@ export default function Navbar() {
       <div className="container header-inner">
         <Link to="/" className="wordmark" aria-label="BeoStride, početna strana">
           <Logo />
-          Beo<b>Stride</b>
+          <span>Beo<b>Stride</b></span>
         </Link>
         <button className="menu-toggle" aria-expanded={open} aria-controls="main-nav" onClick={() => setOpen(!open)} aria-label={open ? 'Zatvori meni' : 'Otvori meni'}>
           <span />
