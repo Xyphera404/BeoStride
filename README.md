@@ -1,118 +1,295 @@
 # BeoStride
 
-Zvanični sajt i platforma za praćenje uživo za Beogradski maraton. Projekat tima **NullPointer** za **HZS 9.0**.
+Projekat tima **NullPointer** za **Hakaton za srednjoškolce (HZS 9.0)**.
 
-Javni deo sajta prikazuje informacije o trci, distance, rutu, satnicu, vesti, rezultate i mapu uživo. Prijavljeni korisnici dobijaju aplikaciju za svoju ulogu (trkač, volonter, administrator). Status razvoja je u [Progress.md](Progress.md), a struktura projekta u [CONTRIBUTING.md](CONTRIBUTING.md).
+Trenutni status razvoja vodimo u [Progress.md](Progress.md).
+
+---
 
 ## Sadržaj
 
-1. [Tehnologije](#tehnologije)
-2. [Struktura](#struktura)
-3. [Zahtevi i instalacija alata](#zahtevi-i-instalacija-alata)
-4. [Pokretanje za razvoj](#pokretanje-za-razvoj)
-5. [Simulacija uživo](#simulacija-uživo)
-6. [Postavljanje na pravi server](#postavljanje-na-pravi-server)
-7. [Ažuriranje i bekap](#ažuriranje-i-bekap)
-8. [Promenljive okruženja](#promenljive-okruženja)
-9. [GPS i geofencing](#gps-i-geofencing)
-10. [OpenStreetMap i OSRM](#openstreetmap-i-osrm)
-11. [Rešavanje problema](#rešavanje-problema)
+- [Tehnologije](#tehnologije)
+- [Struktura projekta](#struktura-projekta)
+- [Zahtevi i instalacija](#zahtevi-i-instalacija)
+- [Pokretanje projekta u razvojnom okruženju](#pokretanje-projekta-u-razvojnom-okruženju)
+- [Simulacija praćenja uživo](#simulacija-praćenja-uživo)
+- [Ažuriranje i rezervne kopije](#ažuriranje-i-rezervne-kopije)
+- [Promenljive okruženja](#promenljive-okruženja)
+- [GPS i geofencing sistem](#gps-i-geofencing-sistem)
+- [OpenStreetMap i OSRM](#openstreetmap-i-osrm)
+- [Rešavanje problema](#rešavanje-problema)
+- [Dokumentacija projekta](#dokumentacija-projekta)
+
+---
 
 ## Tehnologije
 
-| Sloj | Tehnologija |
+Projekat koristi kombinaciju modernih frontend tehnologija i zasebnih backend servisa za obradu podataka, autentifikaciju i GPS praćenje.
+
+| Komponenta | Tehnologija |
 |---|---|
-| Frontend | React 19, React Router, Vite, Leaflet + react-leaflet |
-| Mape | OpenStreetMap pločice, OSRM za računanje rute, `navigator.geolocation` |
-| REST API | PHP 8.1+ (PDO, sesije u bazi) |
-| GPS API | Python 3.11+, FastAPI, WebSocket, Shapely + pyproj |
-| Baza | MariaDB 10.6+ |
+| Frontend | React 19, React Router, Vite |
+| Interaktivne mape | Leaflet, React-Leaflet |
+| Kartografski podaci | OpenStreetMap |
+| Izračunavanje ruta | OSRM |
+| REST API | PHP 8.1+, PDO |
+| GPS API | Python 3.11+, FastAPI |
+| Komunikacija uživo | WebSocket |
+| Geoprostorna obrada | Shapely, pyproj |
+| Baza podataka | MariaDB 10.6+ |
 
-## Struktura
+### Arhitektura
 
+BeoStride je organizovan kao sistem od četiri međusobno povezana dela:
+
+1. **Frontend** – korisnički interfejs razvijen u React-u.
+2. **PHP backend** – REST API zadužen za autentifikaciju, korisnike, informacije o trci i administraciju.
+3. **Python GPS servis** – obrada GPS koordinata, geofencing i distribucija pozicija putem WebSocket-a.
+4. **MariaDB** – centralna baza podataka za korisnike, rezultate, informacije o trci i GPS podatke.
+
+---
+
+## Struktura projekta
+
+```text
+BeoStride/
+│
+├── database/
+│   ├── schema.sql
+│   ├── seed.sql
+│   ├── migrations/
+│   └── tools/
+│       └── generate_seed.py
+│
+├── backend/
+│   ├── php/
+│   │   └── REST API
+│   │       ├── auth/
+│   │       ├── race/
+│   │       ├── runner/
+│   │       ├── volunteer/
+│   │       ├── emergency/
+│   │       └── admin/
+│   │
+│   └── python-api/
+│       ├── positions/
+│       ├── geofence/
+│       ├── WebSocket
+│       └── tools/
+│           └── simulate.py
+│
+├── src/
+│   └── React aplikacija
+│
+├── public/
+│   └── Statički fajlovi
+│
+├── docs/
+│   └── deploy/
+│       ├── nginx.conf
+│       └── beostride-gps.service
+│
+├── Progress.md
+├── CONTRIBUTING.md
+└── README.md
 ```
-database/            schema.sql, seed.sql, migrations/, tools/generate_seed.py
-backend/php/         REST API (auth, race, runner, volunteer, emergency, admin)
-backend/python-api/  GPS API (positions, geofence, WebSocket, tools/simulate.py)
-src/                 React aplikacija
-public/              statički fajlovi (slike, favicon)
-docs/deploy/         nginx konfiguracija i systemd servis za produkciju
-```
 
-## Zahtevi i instalacija alata
+---
 
-Potrebno je: Node.js 20+, PHP 8.1+ sa `pdo_mysql` i `mbstring`, Python 3.11+, MariaDB 10.6+.
+## Zahtevi i instalacija
 
-Ubuntu / Debian:
+Za pokretanje projekta potrebno je instalirati sledeće alate:
+
+| Alat | Minimalna verzija |
+|---|---|
+| Node.js | 20+ |
+| npm | Verzija kompatibilna sa Node.js |
+| PHP | 8.1+ |
+| Python | 3.11+ |
+| MariaDB | 10.6+ |
+
+PHP mora imati omogućene ekstenzije `pdo_mysql` i `mbstring`.
+
+### Instalacija na Ubuntu / Debian
+
+Ažuriranje sistema i instalacija potrebnih paketa:
 
 ```bash
 sudo apt update
 sudo apt install -y mariadb-server php-cli php-mysql php-mbstring python3 python3-venv python3-pip nodejs npm
 ```
 
-Provera verzija i PHP ekstenzija:
+Provera instaliranih verzija:
 
 ```bash
-node -v && npm -v && php -v && python3 --version && mariadb --version
+node -v
+npm -v
+php -v
+python3 --version
+mariadb --version
+```
+
+Provera PHP ekstenzija:
+
+```bash
 php -m | grep -E "pdo_mysql|mbstring"
 ```
 
-Ako je verzija Node.js starija od 20, instalirajte noviju sa [nodejs.org](https://nodejs.org) ili preko `nvm`. Na Windows-u koristite XAMPP (PHP + MariaDB), Node.js i Python instalere; komande su iste, a virtuelno okruženje se aktivira sa `.venv\Scripts\activate`.
+Ukoliko je instalirana verzija Node.js starija od 20, potrebno je instalirati noviju verziju preko [zvaničnog sajta Node.js](https://nodejs.org/) ili pomoću alata `nvm`.
 
-## Pokretanje za razvoj
+**Windows:** Moguće je koristiti XAMPP za PHP i MariaDB, uz zasebnu instalaciju Node.js i Python-a. Komande za pokretanje su iste, osim aktiviranja Python virtuelnog okruženja:
 
-Sajt ima četiri dela: bazu, PHP API, Python GPS API i frontend. Za razvoj pokrećete ih u odvojenim terminalima, iz korena projekta.
+```powershell
+.venv\Scripts\activate
+```
 
-### 1. Baza
+---
 
-Pokrenite MariaDB servis (`sudo systemctl start mariadb`), pa uvezite šemu i demo podatke i napravite korisnika baze:
+## Pokretanje projekta u razvojnom okruženju
+
+Projekat se pokreće kroz četiri komponente: MariaDB bazu, PHP API, Python GPS API i React frontend.
+
+Svaka komponenta radi nezavisno, pa je za razvoj potrebno koristiti više terminala.
+
+### 1. Baza podataka
+
+Pokretanje MariaDB servisa:
+
+```bash
+sudo systemctl start mariadb
+```
+
+Kreiranje baze i tabela:
 
 ```bash
 sudo mariadb --default-character-set=utf8mb4 < database/schema.sql
+```
+
+Uvoz demonstracionih podataka:
+
+```bash
 sudo mariadb --default-character-set=utf8mb4 < database/seed.sql
+```
+
+Kreiranje korisnika baze:
+
+```bash
 sudo mariadb -e "CREATE USER 'beostride'@'127.0.0.1' IDENTIFIED BY 'IZABERITE_LOZINKU'; GRANT ALL ON beostride.* TO 'beostride'@'127.0.0.1'; FLUSH PRIVILEGES;"
 ```
 
-Ako se prijavljujete sa lozinkom, umesto `sudo mariadb` koristite `mariadb -u root -p`.
+Ukoliko se za pristup MariaDB koristi lozinka, umesto `sudo mariadb` potrebno je koristiti:
 
-`schema.sql` briše i ponovo pravi tabele, pa ga ne pokrećite nad bazom sa podacima koje želite da sačuvate. Za postojeću bazu koristite `database/migrations/001_upgrade_existing_database.sql`, koja samo dodaje tabele koje nedostaju.
+```bash
+mariadb -u root -p
+```
 
-`seed.sql` sadrži **isključivo demonstracione podatke** (izmišljeni trkači, rezultati, satnica i probna staza od oko 24 km). Oni nisu zvanične informacije o trci. Podatak `demo_data` u tabeli `race_info` uključuje napomenu posetiocima; isključuje se u admin panelu (Informacije o trci). Seed se regeneriše sa `python3 database/tools/generate_seed.py` (potreban je `php` u PATH-u zbog heševa lozinki).
+> **Važno:** `schema.sql` briše i ponovo kreira postojeće tabele. Ne pokretati ga nad bazom čiji podaci moraju biti sačuvani. Za postojeće instalacije koristi se migracija `database/migrations/001_upgrade_existing_database.sql`, koja dodaje tabele koje nedostaju.
 
-Demo nalozi (lozinke važe samo za razvoj, obrišite ih pre produkcije):
+### Demonstracioni podaci
+
+Datoteka `seed.sql` sadrži isključivo demonstracione podatke, uključujući izmišljene trkače, rezultate, satnicu i probnu stazu dužine približno 24 km.
+
+Ovi podaci nisu zvanične informacije o Beogradskom maratonu.
+
+Polje `demo_data` u tabeli `race_info` označava da se koriste demonstracioni podaci i omogućava prikaz odgovarajuće napomene posetiocima. Ova oznaka može se isključiti iz administratorskog panela u sekciji **Informacije o trci**.
+
+Za ponovno generisanje seed podataka koristi se:
+
+```bash
+python3 database/tools/generate_seed.py
+```
+
+Za generisanje heševa lozinki potrebno je da PHP bude dostupan kroz sistemski `PATH`.
+
+### Demonstracioni korisnički nalozi
+
+Sledeći nalozi namenjeni su isključivo lokalnom razvoju i testiranju.
 
 | Uloga | Email | Lozinka |
 |---|---|---|
-| Admin | admin@beostride.rs | admin123 |
-| Trkač | trkac@beostride.rs (i trkac2 do trkac14) | trkac123 |
-| Volonter | volonter@beostride.rs (i volonter2 do volonter7) | volonter123 |
+| Administrator | admin@beostride.rs | admin123 |
+| Trkač | trkac@beostride.rs | trkac123 |
+| Volonter | volonter@beostride.rs | volonter123 |
 
-### 2. PHP API (terminal 1)
+Dostupni su i dodatni test nalozi: `trkac2` do `trkac14` i `volonter2` do `volonter7`, na domenu `beostride.rs`, sa odgovarajućim zajedničkim lozinkama `trkac123` i `volonter123`.
+
+Ove naloge i lozinke obavezno ukloniti ili promeniti pre produkcionog puštanja.
+
+### 2. PHP REST API
+
+**Terminal 1:**
 
 ```bash
 cd backend/php
 cp .env.example .env
 nano .env
+```
+
+U `.env` datoteci potrebno je podesiti pristupne podatke za bazu, posebno `DB_PASSWORD`.
+
+Pokretanje razvojnog servera:
+
+```bash
 php -S 127.0.0.1:8000 -t .
 ```
 
-U `.env` upišite `DB_PASSWORD`. API radi na `http://127.0.0.1:8000`. Brza provera: `curl http://127.0.0.1:8000/race/info.php`.
+API je dostupan na:
 
-### 3. Python GPS API (terminal 2)
+```text
+http://127.0.0.1:8000
+```
+
+Provera rada:
+
+```bash
+curl http://127.0.0.1:8000/race/info.php
+```
+
+### 3. Python GPS API
+
+**Terminal 2:**
 
 ```bash
 cd backend/python-api
+
 python3 -m venv .venv
 source .venv/bin/activate
+
 pip install -r requirements.txt
+
 cp .env.example .env
 nano .env
+```
+
+U `.env` datoteci podesiti `DB_PASSWORD` i ostale potrebne parametre.
+
+Pokretanje:
+
+```bash
 python app.py
 ```
 
-U `.env` upišite `DB_PASSWORD`. Isto se može pokrenuti i sa `uvicorn app:app --host 127.0.0.1 --port 8001`. API radi na `http://127.0.0.1:8001`. Brza provera: `curl http://127.0.0.1:8001/positions/latest`.
+Alternativno, servis se može pokrenuti direktno pomoću Uvicorn-a:
 
-### 4. Frontend (terminal 3)
+```bash
+uvicorn app:app --host 127.0.0.1 --port 8001
+```
+
+GPS API je dostupan na:
+
+```text
+http://127.0.0.1:8001
+```
+
+Provera rada:
+
+```bash
+curl http://127.0.0.1:8001/positions/latest
+```
+
+### 4. React frontend
+
+**Terminal 3, iz korenskog direktorijuma projekta:**
 
 ```bash
 npm install
@@ -120,24 +297,48 @@ cp .env.example .env
 npm run dev
 ```
 
-Otvorite `http://localhost:5173`. Vite u razvoju prosleđuje `/api` na PHP (8000) i `/gps` (uključujući WebSocket) na Python (8001), pa su kolačići na istom domenu. Fajl `.env` je opcion i za razvoj se ne menja.
+Frontend je dostupan na:
 
-Za proveru produkcijske verzije lokalno: `npm run build && npm run preview` (otvara `http://localhost:4173`; `/api` i `/gps` u tom režimu nisu prosleđeni, pa za potpunu proveru koristite `npm run dev`).
+```text
+http://localhost:5173
+```
 
-### Sve odjednom
+Vite razvojni server automatski prosleđuje zahteve:
 
-| Terminal | Folder | Komanda |
+- `/api` → PHP API na portu `8000`
+- `/gps` → Python GPS API na portu `8001`
+
+Ovakva konfiguracija omogućava da frontend i backend tokom razvoja koriste isti domen, što olakšava rad sa sesijama i kolačićima.
+
+Za proveru produkcijske verzije lokalno:
+
+```bash
+npm run build
+npm run preview
+```
+
+Preview server je dostupan na `http://localhost:4173`. U ovom režimu `/api` i `/gps` nisu automatski prosleđeni, pa se za kompletno testiranje preporučuje korišćenje `npm run dev`.
+
+### Pregled svih servisa
+
+| Terminal | Direktorijum | Komanda |
 |---|---|---|
 | 1 | `backend/php` | `php -S 127.0.0.1:8000 -t .` |
 | 2 | `backend/python-api` | `source .venv/bin/activate && python app.py` |
-| 3 | koren projekta | `npm run dev` |
+| 3 | Koren projekta | `npm run dev` |
 | 4 (opciono) | `backend/python-api` | `source .venv/bin/activate && python tools/simulate.py` |
 
-Baza (MariaDB) mora da radi u pozadini.
+MariaDB mora biti aktivna u pozadini tokom rada svih komponenti.
 
-## Simulacija uživo
+---
 
-Za demonstraciju bez stvarnog GPS-a, kada su baza, PHP API i Python API pokrenuti:
+## Simulacija praćenja uživo
+
+BeoStride poseduje sistem za simulaciju GPS kretanja koji omogućava demonstraciju funkcionalnosti praćenja bez korišćenja stvarnih GPS uređaja.
+
+Simulacija prijavljuje 14 demonstracionih trkača i 7 volontera i periodično šalje njihove pozicije duž definisane trase. Jedan trkač povremeno izlazi izvan rute, što omogućava testiranje geofencing sistema i upozorenja.
+
+Pokretanje simulacije:
 
 ```bash
 cd backend/python-api
@@ -145,16 +346,16 @@ source .venv/bin/activate
 python tools/simulate.py
 ```
 
-Skripta prijavljuje 14 demo trkača i 7 volontera i šalje njihove pozicije duž rute na svake 2 sekunde; jedan trkač povremeno izlazi sa staze da bi se videlo upozorenje o izlasku sa rute. Zaustavlja se sa `Ctrl+C`.
+### Dostupne opcije
 
-| Opcija | Podrazumevano | Značenje |
+| Parametar | Podrazumevano | Opis |
 |---|---|---|
-| `--speedup` | 3 | Ubrzanje kretanja trkača, bilo koja vrednost veća od 0 (npr. `--speedup 50`) |
-| `--interval` | 2 | Razmak slanja pozicija u sekundama |
-| `--offroute` | 3 | Redni broj trkača koji izlazi sa rute, `0` isključuje |
-| `--duration` | 0 | Trajanje u sekundama, `0` radi dok se ne prekine |
+| `--speedup` | `3` | Faktor ubrzanja kretanja trkača |
+| `--interval` | `2` | Interval slanja GPS pozicija u sekundama |
+| `--offroute` | `3` | Redni broj trkača koji izlazi sa rute; `0` isključuje |
+| `--duration` | `0` | Trajanje simulacije u sekundama; `0` znači neograničeno |
 | `--php` | `http://127.0.0.1:8000` | Adresa PHP API-ja |
-| `--gps` | `http://127.0.0.1:8001` | Adresa GPS API-ja |
+| `--gps` | `http://127.0.0.1:8001` | Adresa Python GPS API-ja |
 
 Primeri:
 
@@ -164,203 +365,463 @@ python tools/simulate.py --speedup 100 --duration 120
 python tools/simulate.py --offroute 0
 ```
 
-Šta gledati: `http://localhost:5173/live` (markeri se pomeraju po ruti), prijava kao `volonter@beostride.rs` pa `/volunteer/live` (upozorenje o izlasku sa rute), prijava kao `trkac@beostride.rs` za lični prikaz.
+Simulacija se zaustavlja pomoću `Ctrl+C`.
 
-Simulirane pozicije su označene i server za njih ne primenjuje proveru nerealnih skokova, pa ubrzanje nije ograničeno. To radi kada je `ALLOW_SIMULATION=1`, što je u razvoju podrazumevano (`APP_ENV=development`). U produkciji (`APP_ENV=production`) je isključeno i server odbija svaku simuliranu poziciju. Ako ste ranije imali `.env` bez ovih linija, dodajte `APP_ENV=development` i `ALLOW_SIMULATION=1` i restartujte Python API.
+### Pregled rezultata simulacije
 
-## Postavljanje na pravi server
+| Funkcionalnost | Lokacija |
+|---|---|
+| Javna mapa uživo | `http://localhost:5173/live` |
+| Volonterski prikaz | `/volunteer/live` |
+| Lični prikaz trkača | Dostupan nakon prijave |
 
-Opisan je Ubuntu/Debian server sa domenom, nginx-om i HTTPS-om. HTTPS je obavezan jer geolokacija u pretraživaču radi samo preko HTTPS-a. U primerima zamenite `beostride.example` stvarnim domenom.
+Volonterski prikaz omogućava praćenje učesnika i prikaz upozorenja kada trkač napusti definisanu trasu.
 
-### 1. Paketi na serveru
+### Bezbednost simulacije
+
+Simulirane pozicije imaju posebnu oznaku, a server za njih ne primenjuje standardnu proveru nerealnih GPS skokova.
+
+Ova funkcionalnost je dozvoljena samo u razvojnom okruženju:
+
+```env
+APP_ENV=development
+ALLOW_SIMULATION=1
+```
+
+U produkcionom okruženju simulacija je isključena:
+
+```env
+APP_ENV=production
+ALLOW_SIMULATION=0
+```
+
+Server u produkciji odbija simulirane pozicije. Nakon izmene konfiguracije potrebno je restartovati Python GPS API.
+
+---
+
+## Postavljanje na produkcioni server
+
+Sledeća konfiguracija opisuje postavljanje BeoStride platforme na Ubuntu/Debian server koristeći Nginx, MariaDB, PHP-FPM i HTTPS.
+
+Za primer se koristi domen `beostride.example`, koji je potrebno zameniti stvarnim domenom.
+
+> **Napomena:** HTTPS je obavezan za pristup geolokaciji u modernim internet pregledačima, osim na `localhost` adresama.
+
+### 1. Instalacija serverskih paketa
 
 ```bash
 sudo apt update
+
 sudo apt install -y nginx mariadb-server php-fpm php-mysql php-mbstring python3 python3-venv python3-pip certbot python3-certbot-nginx
 ```
 
-Node.js je potreban samo ako gradite frontend na serveru. Inače ga gradite na svom računaru (korak 4).
+Node.js je potreban samo ako se frontend gradi direktno na serveru. U suprotnom, frontend se može izgraditi lokalno i preneti na server.
 
-### 2. Fajlovi na server
+### 2. Prenos projekta na server
 
-Sa svog računara, iz korena projekta (bez `node_modules`, `.env` i `.venv`):
+Iz korenskog direktorijuma projekta, na lokalnom računaru:
 
 ```bash
 rsync -av --exclude node_modules --exclude dist --exclude .git --exclude '.env' --exclude .venv --exclude __pycache__ ./ korisnik@server:/var/www/beostride/
 ```
 
-Bez `rsync`-a možete otpremiti ZIP projekta pa ga raspakovati u `/var/www/beostride`.
+Na serveru kreirati direktorijum i podesiti vlasništvo:
 
 ```bash
 sudo mkdir -p /var/www/beostride
 sudo chown -R www-data:www-data /var/www/beostride
 ```
 
-### 3. Baza
+Alternativno, projekat se može preneti kao ZIP arhiva i raspakovati u `/var/www/beostride`.
+
+### 3. Konfiguracija baze podataka
+
+Uvoz strukture baze:
 
 ```bash
 sudo mariadb --default-character-set=utf8mb4 < /var/www/beostride/database/schema.sql
+```
+
+Kreiranje korisnika:
+
+```bash
 sudo mariadb -e "CREATE USER 'beostride'@'127.0.0.1' IDENTIFIED BY 'JAKA_LOZINKA'; GRANT ALL ON beostride.* TO 'beostride'@'127.0.0.1'; FLUSH PRIVILEGES;"
 ```
 
-U produkciji ne uvozite `seed.sql` osim ako želite demo podatke. Bez njega nema ni admin naloga, pa ga napravite ručno: registrujte nalog preko sajta, pa mu u bazi promenite ulogu:
+U produkciji se `seed.sql` ne uvozi, osim ako je namerno potrebno koristiti demonstracione podatke.
+
+Pošto bez seed datoteke ne postoji administratorski nalog, potrebno je kreirati ga kroz registraciju na sajtu, a zatim mu dodeliti administratorsku ulogu:
 
 ```bash
 sudo mariadb beostride -e "UPDATE users SET role='admin' WHERE email='vas@email.rs';"
 ```
 
-Ako ipak uvezete `seed.sql`, obrišite demo naloge i promenite lozinke pre javnog puštanja.
+Ukoliko se ipak koriste demonstracioni podaci, obavezno ukloniti demo naloge i promeniti sve podrazumevane lozinke.
 
-### 4. Frontend (izvoz za pravi server)
+### 4. Izgradnja frontend aplikacije
 
-Na svom računaru ili na serveru:
+Na lokalnom računaru ili serveru:
 
 ```bash
 npm ci
 npm run build
 ```
 
-Rezultat je folder `dist/` sa statičkim fajlovima. Ako gradite na svom računaru, otpremite ga:
+Izgradnjom nastaje `dist/` direktorijum sa optimizovanim statičkim fajlovima.
+
+Ako je frontend izgrađen lokalno, preneti ga na server:
 
 ```bash
 rsync -av --delete dist/ korisnik@server:/var/www/beostride/dist/
 ```
 
-Za podrazumevani raspored (`/api` i `/gps` na istom domenu preko nginx-a) `.env` nije potreban. Adrese ili sopstveni tile server menjate u `.env` pre `npm run build`: `VITE_PHP_API_URL`, `VITE_GPS_API_URL`, `VITE_OSRM_URL`, `VITE_OSM_TILE_URL`.
+Podrazumevana konfiguracija koristi `/api` i `/gps` na istom domenu preko Nginx-a, tako da posebne API adrese u frontend `.env` datoteci nisu potrebne.
 
-### 5. PHP API
+### 5. PHP backend
+
+Konfiguracija:
 
 ```bash
 cd /var/www/beostride/backend/php
+
 sudo -u www-data cp .env.example .env
 sudo -u www-data nano .env
 ```
 
-Podesite:
+Primer produkcionih vrednosti:
 
-```
+```env
 DB_PASSWORD=JAKA_LOZINKA
 APP_ENV=production
 APP_SECURE_COOKIES=1
 CORS_ALLOWED_ORIGINS=https://beostride.example
 ```
 
-PHP se servira preko `php-fpm`-a; poseban proces ne pokrećete.
+PHP API se izvršava preko PHP-FPM servisa. Nije potrebno pokretati zaseban PHP razvojni server.
 
-### 6. Python GPS API kao servis
+### 6. Python GPS servis
+
+Kreiranje virtuelnog okruženja i instalacija zavisnosti:
 
 ```bash
 cd /var/www/beostride/backend/python-api
+
 sudo -u www-data python3 -m venv .venv
 sudo -u www-data .venv/bin/pip install -r requirements.txt
+
 sudo -u www-data cp .env.example .env
 sudo -u www-data nano .env
 ```
 
-Podesite:
+Produkciona konfiguracija:
 
-```
+```env
 APP_ENV=production
 ALLOW_SIMULATION=0
 DB_PASSWORD=JAKA_LOZINKA
 CORS_ALLOWED_ORIGINS=https://beostride.example
 ```
 
-Instalirajte servis iz `docs/deploy/beostride-gps.service`:
+Instalacija systemd servisa:
 
 ```bash
 sudo cp /var/www/beostride/docs/deploy/beostride-gps.service /etc/systemd/system/
+
 sudo systemctl daemon-reload
 sudo systemctl enable --now beostride-gps
 sudo systemctl status beostride-gps
 ```
 
-Pokrećite samo jedan proces (bez `--workers`), jer WebSocket veze i stanje alarma žive u memoriji servisa. Logovi: `sudo journalctl -u beostride-gps -f`.
+GPS servis treba pokretati kao jedan proces, bez `--workers` opcije, jer se WebSocket veze i stanje alarma čuvaju u memoriji procesa.
 
-### 7. nginx i HTTPS
+Praćenje logova:
 
 ```bash
-sudo cp /var/www/beostride/docs/deploy/nginx.conf /etc/nginx/sites-available/beostride
-sudo nano /etc/nginx/sites-available/beostride
+sudo journalctl -u beostride-gps -f
 ```
 
-Zamenite `beostride.example` svojim domenom. Proverite da se putanja `fastcgi_pass` poklapa sa vašom PHP verzijom (`ls /run/php/`; ako nema `php-fpm.sock`, upišite npr. `unix:/run/php/php8.3-fpm.sock`). Pre izdavanja sertifikata privremeno stavite `listen 80;` umesto `listen 443 ssl http2;` i izbrišite `ssl_certificate` linije, pa:
+### 7. Nginx i HTTPS
+
+Nginx konfiguracija nalazi se u:
+
+```text
+docs/deploy/nginx.conf
+```
+
+Potrebno je podesiti odgovarajući domen, putanju do frontend fajlova i PHP-FPM socket u skladu sa instaliranom verzijom PHP-a.
+
+Nakon aktiviranja Nginx konfiguracije i provere:
 
 ```bash
-sudo ln -s /etc/nginx/sites-available/beostride /etc/nginx/sites-enabled/beostride
-sudo nginx -t && sudo systemctl reload nginx
+sudo nginx -t
+sudo systemctl reload nginx
+```
+
+Izdavanje HTTPS sertifikata pomoću Let's Encrypt:
+
+```bash
 sudo certbot --nginx -d beostride.example
 ```
 
-Certbot dodaje HTTPS i automatsko obnavljanje. Alternativa je da prvo izdate sertifikat (`sudo certbot certonly --nginx -d beostride.example`), pa koristite konfiguraciju iz `docs/deploy/nginx.conf` kakva jeste.
+---
 
-### 8. Provera
+## Ažuriranje i rezervne kopije
 
-```bash
-curl -I https://beostride.example/
-curl https://beostride.example/api/race/info.php
-curl https://beostride.example/gps/positions/latest
-sudo systemctl status beostride-gps nginx mariadb php*-fpm
-```
+### Ažuriranje frontend aplikacije
 
-Pre javnog puštanja: promenite ili obrišite demo naloge, postavite jaku lozinku baze, `CORS_ALLOWED_ORIGINS` na stvarni domen, `APP_SECURE_COOKIES=1`, `APP_ENV=production`, i proverite da `.env` fajlovi nisu dostupni preko veba (`curl -I https://beostride.example/backend/php/.env` ne sme da vrati 200). `.env` fajlovi se ne komituju.
-
-## Ažuriranje i bekap
-
-Novi kod (frontend):
+Nakon izmene frontend koda:
 
 ```bash
 npm run build
 rsync -av --delete dist/ korisnik@server:/var/www/beostride/dist/
 ```
 
-Novi kod (backend), nakon otpremanja fajlova:
+### Ažuriranje backend servisa
+
+Nakon prenosa novih backend fajlova:
 
 ```bash
-cd /var/www/beostride/backend/python-api && sudo -u www-data .venv/bin/pip install -r requirements.txt
+cd /var/www/beostride/backend/python-api
+
+sudo -u www-data .venv/bin/pip install -r requirements.txt
+
 sudo systemctl restart beostride-gps
 sudo systemctl reload php*-fpm
 ```
 
-Bekap i vraćanje baze:
+### Rezervna kopija baze
+
+Kreiranje SQL bekapa:
 
 ```bash
 sudo mariadb-dump --single-transaction beostride > beostride-$(date +%F).sql
+```
+
+Vraćanje baze iz rezervne kopije:
+
+```bash
 sudo mariadb beostride < beostride-2026-12-05.sql
 ```
 
+Pre vraćanja baze preporučuje se kreiranje nove rezervne kopije trenutnog stanja.
+
+---
+
 ## Promenljive okruženja
 
-**Frontend (`.env`)**: `VITE_PHP_API_URL` (podrazumevano `/api`), `VITE_GPS_API_URL` (`/gps`), `VITE_OSRM_URL`, `VITE_OSM_TILE_URL`. Čitaju se pri `npm run build` / `npm run dev`.
+Konfiguracija projekta se nalazi u `.env` datotekama. Ove datoteke sadrže parametre povezivanja, bezbednosne opcije i podešavanja servisa.
 
-**PHP (`backend/php/.env`)**: `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `APP_ENV`, `APP_SECURE_COOKIES` (1 u produkciji, zahteva HTTPS), `SESSION_TTL_HOURS`, `CORS_ALLOWED_ORIGINS`, `LOGIN_RATE_LIMIT`.
+### Frontend
 
-**Python (`backend/python-api/.env`)**: `APP_ENV` (`development` ili `production`), `ALLOW_SIMULATION` (`1` u razvoju, `0` u produkciji), `APP_HOST`, `APP_PORT`, `DB_*`, `PHP_API_URL`, `CORS_ALLOWED_ORIGINS`, `SESSION_COOKIE`, `GPS_UPDATE_INTERVAL`, `GEOFENCE_DISTANCE` (metri), `GEOFENCE_RETURN_FACTOR`, `GEOFENCE_CONSECUTIVE`, `MAX_ACCURACY`, `MAX_RUNNER_SPEED` (m/s), `POSITION_MAX_AGE`.
+Lokacija: `.env`
 
-Promena `.env` fajlova za PHP i Python važi tek posle restarta (PHP ugrađeni server, `python app.py` ili `systemctl restart beostride-gps`).
+| Promenljiva | Opis |
+|---|---|
+| `VITE_PHP_API_URL` | Adresa PHP API-ja; podrazumevano `/api` |
+| `VITE_GPS_API_URL` | Adresa GPS API-ja; podrazumevano `/gps` |
+| `VITE_OSRM_URL` | Adresa OSRM servisa |
+| `VITE_OSM_TILE_URL` | Adresa OpenStreetMap tile servisa |
 
-## GPS i geofencing
+Frontend promenljive učitavaju se prilikom pokretanja Vite razvojnog servera ili izgradnje produkcijske verzije.
 
-- Trkači i volonteri šalju poziciju (`POST /positions`) samo za svoj nalog; server odbija pogrešne koordinate, stare ili buduće vremenske oznake, slabu tačnost i nerealne skokove.
-- Pozicije se čuvaju kao poslednja pozicija (`positions`) i istorija (`position_history`), a emituju preko WebSocket-a (`/ws`). Gosti dobijaju samo startne brojeve i deonice, trkači vide ostale anonimno, volonteri i admin vide imena.
-- Geofencing meri udaljenost od rute u metrima (UTM 34N, Shapely). Alarm se otvara posle `GEOFENCE_CONSECUTIVE` uzastopnih očitavanja izvan praga, ne ponavlja se dok traje isti izlazak, a zatvara kada trkač uđe u `prag × GEOFENCE_RETURN_FACTOR`. Događaji se čuvaju u `geofence_alerts` i šalju volonterima i adminu.
-- Ruta se menja u admin panelu; GPS servis je učitava u roku od minut (ili `POST /geofence/reload` kao admin).
+### PHP backend
+
+Lokacija: `backend/php/.env`
+
+| Promenljiva | Opis |
+|---|---|
+| `DB_HOST` | Adresa MariaDB servera |
+| `DB_PORT` | Port baze podataka |
+| `DB_NAME` | Naziv baze |
+| `DB_USER` | Korisničko ime baze |
+| `DB_PASSWORD` | Lozinka baze |
+| `APP_ENV` | Okruženje aplikacije |
+| `APP_SECURE_COOKIES` | Korišćenje sigurnih HTTPS kolačića |
+| `SESSION_TTL_HOURS` | Trajanje korisničke sesije |
+| `CORS_ALLOWED_ORIGINS` | Dozvoljeni CORS domeni |
+| `LOGIN_RATE_LIMIT` | Ograničenje pokušaja prijave |
+
+### Python GPS API
+
+Lokacija: `backend/python-api/.env`
+
+| Promenljiva | Opis |
+|---|---|
+| `APP_ENV` | `development` ili `production` |
+| `ALLOW_SIMULATION` | Omogućavanje GPS simulacije |
+| `APP_HOST` | Adresa na kojoj servis sluša |
+| `APP_PORT` | Port servisa |
+| `DB_*` | Parametri povezivanja sa bazom |
+| `PHP_API_URL` | Adresa PHP API-ja |
+| `CORS_ALLOWED_ORIGINS` | Dozvoljeni CORS domeni |
+| `SESSION_COOKIE` | Naziv sesijskog kolačića |
+| `GPS_UPDATE_INTERVAL` | Interval GPS ažuriranja |
+| `GEOFENCE_DISTANCE` | Prag udaljenosti od rute u metrima |
+| `GEOFENCE_RETURN_FACTOR` | Faktor povratka unutar dozvoljene zone |
+| `GEOFENCE_CONSECUTIVE` | Broj uzastopnih očitavanja za aktiviranje alarma |
+| `MAX_ACCURACY` | Maksimalna dozvoljena GPS greška |
+| `MAX_RUNNER_SPEED` | Maksimalna dozvoljena brzina trkača u m/s |
+| `POSITION_MAX_AGE` | Maksimalna starost GPS pozicije |
+
+Nakon izmene PHP ili Python konfiguracije potrebno je restartovati odgovarajući servis kako bi nove vrednosti bile primenjene.
+
+---
+
+## GPS i geofencing sistem
+
+Jedna od glavnih funkcionalnosti BeoStride platforme jeste praćenje učesnika u realnom vremenu i automatsko prepoznavanje odstupanja od definisane trase.
+
+### GPS praćenje
+
+Trkači i volonteri šalju svoje GPS koordinate putem:
+
+```text
+POST /positions
+```
+
+Server proverava da li pozicija pripada prijavljenom korisniku i odbacuje neispravne koordinate, zastarele ili buduće vremenske oznake, nedovoljnu GPS tačnost i nerealne promene položaja.
+
+GPS podaci se čuvaju u dve kategorije:
+
+- `positions` – poslednja poznata pozicija učesnika.
+- `position_history` – istorija prethodno zabeleženih pozicija.
+
+Pozicije se distribuiraju povezanim klijentima putem WebSocket endpoint-a:
+
+```text
+/ws
+```
+
+### Kontrola pristupa GPS podacima
+
+Prikaz podataka zavisi od korisničke uloge:
+
+| Korisnik | Dostupni podaci |
+|---|---|
+| Gost | Startni brojevi i deonice |
+| Trkač | Anonimizovane pozicije ostalih učesnika |
+| Volonter | Imena i pozicije učesnika |
+| Administrator | Imena i pozicije učesnika |
+
+### Geofencing
+
+Geofencing sistem prati udaljenost trkača od definisane trase i automatski generiše upozorenja kada učesnik izađe iz dozvoljene zone.
+
+Za računanje udaljenosti koriste se:
+
+- Shapely za geometrijsku obradu.
+- pyproj za transformaciju koordinata.
+- UTM zona 34N za računanje udaljenosti u metrima.
+
+Alarm se aktivira nakon određenog broja uzastopnih očitavanja izvan definisanog praga (`GEOFENCE_CONSECUTIVE`).
+
+Sistem sprečava ponavljanje istog alarma dok je trkač i dalje van trase. Alarm se zatvara kada se trkač vrati unutar zone definisane parametrom `GEOFENCE_RETURN_FACTOR`.
+
+Svi događaji se čuvaju u tabeli:
+
+```text
+geofence_alerts
+```
+
+Aktivna upozorenja distribuiraju se volonterima i administratorima.
+
+### Ažuriranje trase
+
+Ruta se može menjati iz administratorskog panela. GPS servis automatski učitava novu konfiguraciju u roku od jednog minuta.
+
+Za ručno osvežavanje koristi se administratorski endpoint:
+
+```text
+POST /geofence/reload
+```
+
+---
 
 ## OpenStreetMap i OSRM
 
-Pločice dolaze sa `tile.openstreetmap.org` uz propisanu atribuciju. To je dozvoljeno za razvoj i manji saobraćaj; za proizvodnju koristite sopstveni ili komercijalni tile server preko `VITE_OSM_TILE_URL` ([politika korišćenja](https://operations.osmfoundation.org/policies/tiles/)). Admin panel računa putanju iz tačaka preko OSRM-a (`VITE_OSRM_URL`). Podrazumevani javni demo server je samo za razvoj, a javni demo obično podržava samo profil vožnje; za pešačku rutu podignite sopstveni OSRM sa `foot` profilom.
+BeoStride koristi OpenStreetMap za prikaz kartografskih podataka i OSRM za izračunavanje ruta između definisanih tačaka.
+
+### OpenStreetMap
+
+Mape koriste javne OpenStreetMap pločice:
+
+```text
+tile.openstreetmap.org
+```
+
+Za korišćenje je potrebno zadržati odgovarajuću atribuciju OpenStreetMap podataka.
+
+Javni tile server namenjen je razvoju i ograničenom saobraćaju. Za produkcionu upotrebu sa većim brojem posetilaca preporučuje se sopstveni ili komercijalni tile server.
+
+Detalji: [OpenStreetMap Tile Usage Policy](https://operations.osmfoundation.org/policies/tiles/).
+
+Adresa tile servera podešava se preko:
+
+```env
+VITE_OSM_TILE_URL
+```
+
+### OSRM
+
+OSRM se koristi za računanje putanja na osnovu definisanih GPS koordinata.
+
+Adresa servisa podešava se preko:
+
+```env
+VITE_OSRM_URL
+```
+
+Podrazumevani javni OSRM demo server namenjen je testiranju i uglavnom podržava profil vožnje.
+
+Za izračunavanje pešačkih ruta potrebno je koristiti sopstvenu OSRM instancu sa odgovarajućim `foot` profilom.
+
+---
 
 ## Rešavanje problema
 
-- **Prazna mapa**: pločice nisu dostupne (mreža/blokirano). Ruta i markeri se i dalje crtaju.
-- **„Praćenje lokacije zahteva HTTPS”**: geolokacija radi samo na `localhost` ili preko HTTPS-a.
-- **429 pri prijavi**: ograničenje pokušaja; sačekajte ili povećajte `LOGIN_RATE_LIMIT` u `backend/php/.env` (simulacija prijavljuje 21 nalog odjednom).
-- **`login failed` u simulaciji**: seed nije uvezen ili PHP API nije pokrenut na portu 8000.
-- **`Connection refused` u simulaciji**: proverite da PHP radi na 8000 i Python API na 8001.
-- **`unrealistic_jump` u simulaciji**: proverite da je u `backend/python-api/.env` `APP_ENV=development` i `ALLOW_SIMULATION=1`, pa restartujte Python API.
-- **`unrealistic_jump` kod stvarnog GPS-a**: pozicija se pomerila brže nego što je moguće za trkača; proverite `MAX_RUNNER_SPEED`.
-- **Pozicije stižu, a mapa ne prikazuje trkače**: proverite WebSocket (`/gps/ws` u nginx-u mora da prosleđuje `Upgrade` zaglavlja, kao u `docs/deploy/nginx.conf`).
-- **502 Bad Gateway na `/api/`**: `php-fpm` ne radi ili je pogrešna putanja `fastcgi_pass`.
-- **502 Bad Gateway na `/gps/`**: servis ne radi (`sudo systemctl status beostride-gps`, `journalctl -u beostride-gps`).
-- **Prijava prolazi, ali se odmah odjavljuje u produkciji**: proverite `APP_SECURE_COOKIES=1` samo uz HTTPS, i da su front i API na istom domenu.
-- **Fotografije**: stavite fotografiju u `public/images/hero.jpg` (ili promenite putanju u admin panelu); do tada hero koristi grafičku kompoziciju.
+| Problem | Moguće rešenje |
+|---|---|
+| Prazna mapa | Proveriti dostupnost OpenStreetMap pločica i mrežnu konekciju. Ruta i markeri mogu se prikazivati i bez pozadinske mape. |
+| Geolokacija zahteva HTTPS | Geolokacija je dostupna na `localhost` ili preko HTTPS konekcije. |
+| HTTP 429 pri prijavi | Aktivirano je ograničenje pokušaja prijave. Sačekati ili prilagoditi `LOGIN_RATE_LIMIT`. |
+| `login failed` u simulaciji | Proveriti da li je uvezen `seed.sql` i da li PHP API radi na portu 8000. |
+| `Connection refused` | Proveriti da li PHP API radi na portu 8000, a Python API na portu 8001. |
+| `unrealistic_jump` tokom simulacije | Proveriti `APP_ENV=development` i `ALLOW_SIMULATION=1`, a zatim restartovati Python API. |
+| `unrealistic_jump` kod stvarnog GPS-a | Proveriti GPS očitavanja i vrednost `MAX_RUNNER_SPEED`. |
+| Pozicije stižu, ali markeri nisu prikazani | Proveriti WebSocket prosleđivanje u Nginx-u, posebno `Upgrade` zaglavlja. |
+| HTTP 502 na `/api/` | Proveriti PHP-FPM servis i `fastcgi_pass` konfiguraciju. |
+| HTTP 502 na `/gps/` | Proveriti `beostride-gps` servis i njegove logove. |
+| Prijava prolazi, ali se korisnik odmah odjavljuje | Proveriti `APP_SECURE_COOKIES=1`, HTTPS i korišćenje istog domena za frontend i API. |
+| Hero fotografija nije prikazana | Postaviti fotografiju u `public/images/hero.jpg` ili promeniti putanju u administratorskom panelu. |
+
+Za pregled GPS servisa:
+
+```bash
+sudo systemctl status beostride-gps
+```
+
+Za pregled njegovih logova:
+
+```bash
+sudo journalctl -u beostride-gps -f
+```
+
+---
+
+## Dokumentacija projekta
+
+Dodatne informacije o razvoju i organizaciji projekta nalaze se u sledećim datotekama:
+
+| Dokument | Opis |
+|---|---|
+| [Progress.md](Progress.md) | Pregled trenutnog stanja razvoja, implementiranih funkcionalnosti i preostalih zadataka. |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Struktura projekta, organizacija koda i smernice za doprinos razvoju. |
+| [LICENSE](LICENSE) | MIT licenca. |
+
+---
+
+## Licenca i napomene
+
+Projekat je razvijen u okviru **Hakatona za srednjoškolce 9.0**, kao rad tima **NullPointer**.
+Ovaj projekat je objavljen pod MIT licencom.
+Kompletan tekst licence i uslovi korišćenja dostupni su u datoteci [LICENSE](LICENSE).
