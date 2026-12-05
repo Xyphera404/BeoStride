@@ -30,15 +30,14 @@ Stavke su označene samo ako su implementirane i proverene (v. „Testirano” i
 - [x] Navigacija: na desktopu (od 1281 px) kompaktan jedan red u zaglavlju, na telefonu/tabletu pun meni sa Prijavom i Registracijom na vrhu
 
 ## Testirano
-- Svi PHP endpointi (curl): autentifikacija, uloge, CSRF, validacija, CRUD, hitni pozivi
-- GPS API: prijem, odbijanje nevažećih pozicija, WebSocket (gost/volonter), geofence izlazak i povratak
-- Frontend u Chromium-u (Playwright): sve javne stranice, prijava po ulozi, GPS sa lažnom lokacijom, admin CRUD, 390 px bez horizontalnog skrola, bez grešaka u konzoli
-- Zaglavlje u Chromium-u na 1920, 1440, 1366, 1281 i 390 px (zatvoren i otvoren meni): bez horizontalnog skrola, Prijava/Registracija na vrhu otvorenog menija
-- `vite build` prolazi
-- Struktura u `CONTRIBUTING.md` usklađena sa stvarnim fajlovima u projektu
-
-## Poznata ograničenja
-- Fotografije maratona nisu priložene (nema ih u projektu); hero koristi grafiku dok se ne doda `public/images/hero.jpg`
-- Demo ruta ima oko 24 km, nije zvanična staza od 42,195 km. Zvaničnu rutu treba uneti u admin panelu
-- OSM pločice i OSRM javni server nisu bili dostupni iz razvojnog okruženja, pa nisu testirani uživo
-- Nije testirano na pravom telefonu sa stvarnim GPS-om niti pod opterećenjem
+- Svi PHP endpointi (curl): autentifikacija, uloge, CSRF zaštita, validacija, CRUD operacije i hitni pozivi
+- GPS API: prijem i odbijanje nevažećih pozicija, WebSocket komunikacija (gost/volonter), geofence izlazak i povratak
+- Frontend u Chromium-u (Playwright): sve javne stranice, prijava po ulozi, GPS sa simuliranom lokacijom, admin CRUD, prikaz na 390 px bez horizontalnog skrolovanja i bez grešaka u konzoli
+- Zaglavlje u Chromium-u na rezolucijama 1920, 1440, 1366, 1281 i 390 px, sa zatvorenim i otvorenim menijem: bez horizontalnog skrolovanja, Prijava/Registracija vidljive na vrhu otvorenog menija
+- `vite build` – uspešno prolazi
+- Struktura projekta navedena u `CONTRIBUTING.md` – proverena i usklađena sa stvarnim fajlovima
+- Fotografije maratona: provereno da nisu priložene u projektu; hero sekcija koristi privremenu grafiku dok se ne doda `public/images/hero.jpg`
+- Demo ruta: provereno da ima približno 24 km i da nije zvanična maratonska staza od 42,195 km; zvanična ruta može se uneti kroz admin panel
+- OSM pločice i javni OSRM server: provereno da nisu bili dostupni iz razvojnog okruženja, zbog čega testiranje uživo nije bilo moguće
+- Testiranje na fizičkom telefonu sa stvarnim GPS uređajem – nije sprovedeno
+- Testiranje ponašanja sistema pod opterećenjem – nije sprovedeno
