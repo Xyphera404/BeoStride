@@ -1,3 +1,4 @@
+```text
 beostride/
 ├── database/
 │   ├── schema.sql                # Kreiranje 19 tabela: users, sessions, rate_limits, race_info, race_routes, race_route_sections, race_categories, race_schedule, race_results, sponsors, runners, volunteers, positions, position_history, emergencies, emergency_history, geofence_alerts, posts, contact_messages
@@ -17,7 +18,7 @@ beostride/
 │   │   │   └── queries.php       # Zajednički upiti i pomoćne funkcije
 │   │   ├── auth/
 │   │   │   ├── login.php         # Prijava i provera lozinke (hash)
-│   │   │   ├── register.php      # Registracija korisnika (trkač / volonter)
+│   │   │   ├── register.php     # Registracija korisnika (trkač / volonter)
 │   │   │   ├── logout.php        # Odjava i brisanje sesije
 │   │   │   └── session.php       # Provera uloge i sesije, CSRF token
 │   │   ├── race/
@@ -31,7 +32,7 @@ beostride/
 │   │   │   └── off_route.php     # Pregled trkača koji su izašli sa rute
 │   │   ├── emergency/
 │   │   │   ├── create.php        # Slanje hitnog poziva (trkač / volonter)
-│   │   │   ├── update.php        # Promena statusa (poslat / preuzet / zatvoren)
+│   │   │   ├── update.php       # Promena statusa (poslat / preuzet / zatvoren)
 │   │   │   └── list.php          # Pregled aktivnih i ranijih poziva
 │   │   └── admin/
 │   │       ├── stats.php         # Brojači za admin pregled
@@ -136,3 +137,4 @@ beostride/
 ├── Progress.md
 ├── CONTRIBUTING.md
 └── README.md
+```
