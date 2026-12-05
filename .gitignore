@@ -1,0 +1,10 @@
+node_modules
+dist
+.env
+.env.local
+backend/php/.env
+backend/python-api/.env
+__pycache__
+*.pyc
+.venv
+venv
