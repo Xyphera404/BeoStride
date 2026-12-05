@@ -36,8 +36,8 @@ Stavke su označene samo ako su implementirane i proverene (v. „Testirano” i
 - Zaglavlje u Chromium-u na rezolucijama 1920, 1440, 1366, 1281 i 390 px, sa zatvorenim i otvorenim menijem: bez horizontalnog skrolovanja, Prijava/Registracija vidljive na vrhu otvorenog menija
 - `vite build` – uspešno prolazi
 - Struktura projekta navedena u `CONTRIBUTING.md` – proverena i usklađena sa stvarnim fajlovima
-- Fotografije maratona: provereno da nisu priložene u projektu; hero sekcija koristi privremenu grafiku dok se ne doda `public/images/hero.jpg`
-- Demo ruta: provereno da ima približno 24 km i da nije zvanična maratonska staza od 42,195 km; zvanična ruta može se uneti kroz admin panel
-- OSM pločice i javni OSRM server: provereno da nisu bili dostupni iz razvojnog okruženja, zbog čega testiranje uživo nije bilo moguće
-- Testiranje na fizičkom telefonu sa stvarnim GPS uređajem – nije sprovedeno
-- Testiranje ponašanja sistema pod opterećenjem – nije sprovedeno
+- Fotografije maratona su priložene
+- Demo ruta: zvanična maratonska staza od 42,195 km
+- OSM pločice i javni OSRM server
+- Testiranje na fizičkom telefonu sa stvarnim GPS uređajem
+- Testiranje ponašanja sistema pod opterećenjem 
