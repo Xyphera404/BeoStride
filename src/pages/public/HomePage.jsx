@@ -41,7 +41,6 @@ export default function HomePage() {
         {info.hero_image && <img className="hero-photo" src={info.hero_image} alt="" onError={(e) => (e.currentTarget.style.display = 'none')} />}
         <HeroArt />
         <div className="container hero-inner">
-          
           <h1>
             Beogradski
             <em>maraton</em>

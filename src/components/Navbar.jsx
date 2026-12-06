@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { homeFor, useAuth } from '../context/AuthContext.jsx'
 import { ROLE_LABELS } from '../utils/format.js'
@@ -21,10 +21,36 @@ export default function Navbar() {
   const [open, setOpen] = useState(false)
   const location = useLocation()
   const navigate = useNavigate()
+  const menuRef = useRef(null)
+  const timerRef = useRef(null)
+
+  const closeAccount = () => {
+    clearTimeout(timerRef.current)
+    if (menuRef.current) menuRef.current.open = false
+  }
 
   useEffect(() => {
     setOpen(false)
+    closeAccount()
   }, [location.pathname])
+
+  useEffect(() => {
+    const onOutside = (e) => {
+      if (menuRef.current?.open && !menuRef.current.contains(e.target)) closeAccount()
+    }
+    const onKey = (e) => e.key === 'Escape' && closeAccount()
+    document.addEventListener('pointerdown', onOutside, true)
+    document.addEventListener('mousedown', onOutside, true)
+    document.addEventListener('touchstart', onOutside, true)
+    document.addEventListener('keydown', onKey)
+    return () => {
+      clearTimeout(timerRef.current)
+      document.removeEventListener('pointerdown', onOutside, true)
+      document.removeEventListener('mousedown', onOutside, true)
+      document.removeEventListener('touchstart', onOutside, true)
+      document.removeEventListener('keydown', onKey)
+    }
+  }, [])
 
   const onLogout = async () => {
     await logout()
@@ -50,12 +76,20 @@ export default function Navbar() {
         </nav>
         <div className="header-actions">
           {loading ? null : user ? (
-            <details className="account-menu">
+            <details
+              className="account-menu"
+              ref={menuRef}
+              onMouseEnter={() => clearTimeout(timerRef.current)}
+              onMouseLeave={() => {
+                clearTimeout(timerRef.current)
+                timerRef.current = setTimeout(closeAccount, 350)
+              }}
+            >
               <summary>
                 <span className="avatar" aria-hidden="true">{user.name.charAt(0)}</span>
                 <span>{user.name.split(' ')[0]}</span>
               </summary>
-              <div className="account-panel">
+              <div className="account-panel" onClick={(e) => e.target.closest('a, button') && closeAccount()}>
                 <div className="who">
                   <strong>{user.name}</strong>
                   <div className="muted small">{ROLE_LABELS[user.role]}</div>
