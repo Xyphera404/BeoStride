@@ -48,7 +48,7 @@ td.actions .btn { margin-left: 6px; }
 .modal h2 { font-size: 2rem; }
 .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 12px; flex-wrap: wrap; }
 
-.map-box { position: relative; background: var(--mist); border: 1px solid var(--line); }
+.map-box { position: relative; z-index: 0; isolation: isolate; background: var(--mist); border: 1px solid var(--line); }
 .map-box .leaflet-container { width: 100%; height: 100%; font-family: var(--font-body); }
 .map-toolbar { position: absolute; z-index: 500; top: 12px; right: 12px; display: flex; flex-direction: column; gap: 8px; }
 .map-toolbar button { min-height: 44px; padding: 0 12px; background: #fff; border: 2px solid rgba(0, 0, 0, 0.25); border-radius: 4px; font: 600 0.9rem var(--font-body); cursor: pointer; color: var(--ink); }
