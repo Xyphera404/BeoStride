@@ -62,7 +62,7 @@ beostride/
 │
 ├── public/
 │   ├── favicon.svg               # Favicon (novi logo: plavi kvadrat sa limeta stazom)
-│   └── images/                   # Naslovne grafike za vesti (cover-*.svg)
+│   └── images/                   # Naslovne slike za vesti (cover-*.jpg)
 │
 ├── src/
 │   ├── components/

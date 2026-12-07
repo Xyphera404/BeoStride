@@ -141,13 +141,13 @@ INSERT INTO volunteers (id,user_id,section_id,phone) VALUES
 INSERT INTO posts (slug,title,excerpt,body,cover_image,author_id,status,published_at) VALUES
 ('prijave-za-maraton-su-otvorene','Prijave za maraton su otvorene','Registrujte nalog, izaberite distancu i dobijte svoj startni broj.','Prijave za sve četiri distance su otvorene. Registracija traje manje od dva minuta: napravite nalog, izaberite kategoriju i startni broj dobijate automatski.
 
-Nakon prijave, u aplikaciji možete uključiti praćenje uživo, tako da vas porodica i prijatelji pronađu na mapi od starta do cilja.','/images/cover-training.svg',1,'published','2026-12-01 10:00:00'),
+Nakon prijave, u aplikaciji možete uključiti praćenje uživo, tako da vas porodica i prijatelji pronađu na mapi od starta do cilja.','/images/cover-training.jpg',1,'published','2026-12-01 10:00:00'),
 ('pracenje-trkaca-uzivo','Kako funkcioniše praćenje trkača uživo','Telefon šalje GPS poziciju, a mapa se osvežava u realnom vremenu.','Praćenje uživo koristi GPS vašeg telefona. Pozicija se šalje samo dok je praćenje uključeno, a gosti na javnoj mapi vide trkače bez ličnih podataka.
 
-Ako trkač izađe sa zvanične staze, volonteri na deonici dobijaju obaveštenje. Isto tako, hitan poziv sa lokacijom stiže do svih volontera i organizatora.','/images/cover-route.svg',1,'published','2026-12-02 12:00:00'),
+Ako trkač izađe sa zvanične staze, volonteri na deonici dobijaju obaveštenje. Isto tako, hitan poziv sa lokacijom stiže do svih volontera i organizatora.','/images/cover-route.jpg',1,'published','2026-12-02 12:00:00'),
 ('volonteri-traze-se','Tražimo volontere za deonice','Svaka deonica staze ima svog koordinatora. Pridružite se timu.','Volonteri su srce svake trke. Prijavite se kroz formular za registraciju, a organizatori će vam dodeliti deonicu staze.
 
-Na dan trke vidite druge volontere, trkače u blizini i sva obaveštenja o hitnim slučajevima.','/images/cover-volunteers.svg',1,'published','2026-12-03 09:00:00');
+Na dan trke vidite druge volontere, trkače u blizini i sva obaveštenja o hitnim slučajevima.','/images/cover-volunteers.jpg',1,'published','2026-12-03 09:00:00');
 INSERT INTO emergencies (id,reporter_id,type,note,latitude,longitude,status,assigned_to,created_at,closed_at) VALUES
 (1,21,'Povreda','Demo: trkač sa povredom skočnog zgloba, ekipa je preuzela.',44.8175,20.4455,'closed',22,'2026-12-01 09:35:00','2026-12-01 09:52:00');
 INSERT INTO emergency_history (emergency_id,actor_id,action,from_status,to_status,note,created_at) VALUES

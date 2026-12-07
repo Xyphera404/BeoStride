@@ -5,8 +5,8 @@ import { useRace } from '../../context/RaceContext.jsx'
 import useLivePositions from '../../hooks/useLivePositions.js'
 import { gpsApi } from '../../services/gpsApi.js'
 import { formatNumber, formatPace } from '../../utils/format.js'
+export const CONNECTION = { open: ['ok', ''], connecting: ['warn', 'Povezivanje…'], reconnecting: ['warn', 'Veza prekinuta, povezujem ponovo…'] }
 
-export const CONNECTION = { open: ['ok', 'Povezano uživo'], connecting: ['warn', 'Povezivanje…'], reconnecting: ['warn', 'Veza prekinuta, povezujem ponovo…'] }
 
 export default function LivePage() {
   useDocumentTitle('Uživo')
@@ -33,8 +33,7 @@ export default function LivePage() {
   return (
     <div className="live-layout">
       <aside className="live-side" aria-label="Pregled uživo">
-        <h1 style={{ fontSize: '2.6rem' }}>Uživo</h1>
-        <div className="status-line"><span className={`dot ${dot}`} />{label}</div>
+        <div className="status-line">{label}</div>
         {error && <p className="muted small">GPS servis trenutno nije dostupan. Prikaz će se obnoviti čim se veza vrati.</p>}
         <div className="panel-title">Na mapi</div>
         <div className="metric-grid">

@@ -20,7 +20,6 @@ export default function ResultsPage() {
         <div className="container">
           {loading ? <Loading /> : results.length === 0 ? <Empty title="Rezultati još nisu objavljeni" /> : (
             <>
-              {isDemo && <div className="notice notice-warn">Prikazani rezultati su demonstracioni primeri i ne predstavljaju zvanične rezultate.</div>}
               {stats && (
                 <div className="stat-strip bg-navy" style={{ padding: 32, marginBottom: 40 }}>
                   <div><strong>{stats.finishers}</strong><span>Završilo trku</span></div>

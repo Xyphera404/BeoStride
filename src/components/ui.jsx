@@ -58,13 +58,15 @@ export function Field({ label, error, hint, children, id }) {
 
 export function Modal({ title, onClose, children, labelledBy = 'modal-title' }) {
   const ref = useRef(null)
+  const onCloseRef = useRef(onClose)
+  onCloseRef.current = onClose
   useEffect(() => {
     const previous = document.activeElement
     const node = ref.current
     const focusable = () => node.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
     focusable()[0]?.focus()
     const onKey = (event) => {
-      if (event.key === 'Escape') onClose()
+      if (event.key === 'Escape') onCloseRef.current()
       if (event.key === 'Tab') {
         const items = [...focusable()].filter((el) => !el.disabled)
         if (!items.length) return
@@ -86,7 +88,7 @@ export function Modal({ title, onClose, children, labelledBy = 'modal-title' }) 
       document.body.style.overflow = ''
       previous?.focus?.()
     }
-  }, [onClose])
+  }, [])
 
   return (
     <div className="modal-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>

@@ -104,7 +104,7 @@ export default function LiveMap({
 
   return (
     <div className="map-box" style={height ? { height } : { height: '100%' }}>
-      <MapContainer center={BELGRADE} zoom={12} scrollWheelZoom={false} style={{ height: '100%', width: '100%' }} aria-label={label}>
+      <MapContainer center={BELGRADE} zoom={12} scrollWheelZoom style={{ height: '100%', width: '100%' }} aria-label={label}>
         <TileLayer url={TILE_URL} attribution={TILE_ATTRIBUTION} maxZoom={19} />
         <Controller bounds={bounds} follow={follow} self={self} fitSignal={fitSignal} />
         {latlngs.length > 0 && (

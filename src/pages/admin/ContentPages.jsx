@@ -9,7 +9,7 @@ export function PostsPage() {
   const fields = [
     { name: 'title', label: 'Naslov', wide: true },
     { name: 'status', label: 'Status', type: 'select', options: [['draft', 'Nacrt'], ['published', 'Objavljeno']], default: 'draft' },
-    { name: 'cover_image', label: 'Naslovna slika (putanja)', hint: 'npr. /images/cover-route.svg' },
+    { name: 'cover_image', label: 'Naslovna slika (putanja)', hint: 'npr. /images/cover-route.jpg' },
     { name: 'excerpt', label: 'Kratak opis', type: 'textarea', rows: 2 },
     { name: 'body', label: 'Tekst (paragrafi odvojeni praznim redom)', type: 'textarea', rows: 10 }
   ]
