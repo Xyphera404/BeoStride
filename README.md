@@ -3,7 +3,7 @@
 Projekat tima **NullPointer** za **Hakaton za srednjoškolce (HZS 9.0)**.
 
 Trenutni status razvoja vodimo u [Progress.md](Progress.md).
-Demo verzija:[BeoStride]([https://tvoj-domen.com](https://beostride.twilightparadox.com/)
+Demo verzija:[BeoStride][(https://beostride.twilightparadox.com/]
 
 ## Tim NullPointer
 
