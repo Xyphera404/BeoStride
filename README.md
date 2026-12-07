@@ -4,7 +4,13 @@ Projekat tima **NullPointer** za **Hakaton za srednjoškolce (HZS 9.0)**.
 
 Trenutni status razvoja vodimo u [Progress.md](Progress.md).
 
----
+## Tim NullPointer
+
+| Ime | Uloga |
+|---|---|
+| Marko Krstić | Kapiten, backend |
+| Milenko Petaković | Dizajner |
+| Jovan Radulović | Frontend |
 
 ## Sadržaj
 
