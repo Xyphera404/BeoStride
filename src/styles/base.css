@@ -148,9 +148,9 @@ main:focus { outline: none; }
 .hero-art .glow { stroke: var(--blue-600); stroke-width: 22; opacity: 0.18; }
 .hero-art .line { stroke: var(--lime); stroke-width: 5; stroke-dasharray: 2400; stroke-dashoffset: 2400; animation: draw 3.4s var(--ease) 0.3s forwards; }
 @media (max-width: 768px) {
-  .hero-art { width: 100vw; right: -8%; }
-  .hero-art .line { stroke-width: 6; }
-  .hero-art .glow { stroke-width: 26; }
+  .hero-art {
+    display: none;
+  }
 }
 @keyframes draw { to { stroke-dashoffset: 0; } }
 .hero-inner { padding-block: clamp(56px, 10vw, 140px) clamp(40px, 6vw, 72px); min-height: min(86vh, 760px); display: flex; flex-direction: column; justify-content: flex-end; }
