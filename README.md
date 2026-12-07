@@ -2,16 +2,28 @@
 
 Projekat tima **NullPointer** za **Hakaton za srednjoškolce (HZS 9.0)**.
 
-Trenutni status razvoja vodimo u [Progress.md](Progress.md).
+Trenutni status razvoja nalazi se u [Progress.md](Progress.md), a postavljanje na server pomoću Dockera opisano je u [README-DOCKER.md](README-DOCKER.md).
+
+---
+
+## Tim NullPointer
+
+| Ime | Uloga |
+|---|---|
+| Marko Krstić | Kapiten, backend |
+| Milenko Petaković | Dizajner |
+| Jovan Radulović | Frontend |
 
 ---
 
 ## Sadržaj
 
+- [Tim NullPointer](#tim-nullpointer)
 - [Tehnologije](#tehnologije)
 - [Struktura projekta](#struktura-projekta)
 - [Zahtevi i instalacija](#zahtevi-i-instalacija)
 - [Pokretanje projekta u razvojnom okruženju](#pokretanje-projekta-u-razvojnom-okruženju)
+- [Pokretanje pomoću Dockera](#pokretanje-pomoću-dockera)
 - [Simulacija praćenja uživo](#simulacija-praćenja-uživo)
 - [Ažuriranje i rezervne kopije](#ažuriranje-i-rezervne-kopije)
 - [Promenljive okruženja](#promenljive-okruženja)
@@ -37,6 +49,8 @@ Projekat koristi kombinaciju modernih frontend tehnologija i zasebnih backend se
 | Komunikacija uživo | WebSocket |
 | Geoprostorna obrada | Shapely, pyproj |
 | Baza podataka | MariaDB 10.6+ |
+| Web server | Nginx |
+| Kontejneri | Docker, Docker Compose |
 
 ### Arhitektura
 
@@ -46,6 +60,8 @@ BeoStride je organizovan kao sistem od četiri međusobno povezana dela:
 2. **PHP backend** – REST API zadužen za autentifikaciju, korisnike, informacije o trci i administraciju.
 3. **Python GPS servis** – obrada GPS koordinata, geofencing i distribucija pozicija putem WebSocket-a.
 4. **MariaDB** – centralna baza podataka za korisnike, rezultate, informacije o trci i GPS podatke.
+
+Svaki od ovih delova može da radi u zasebnom Docker kontejneru, iza Nginx-a (v. [README-DOCKER.md](README-DOCKER.md)).
 
 ---
 
@@ -89,9 +105,23 @@ BeoStride/
 │       ├── nginx.conf
 │       └── beostride-gps.service
 │
+├── docker/
+│   ├── db/
+│   ├── gps/
+│   ├── nginx/
+│   └── php/
+│
+├── scripts/
+│   └── enable-https.sh
+│
+├── certbot/
+│
+├── docker-compose.yml
+├── .env.docker.example
 ├── Progress.md
 ├── CONTRIBUTING.md
-└── README.md
+├── README.md
+└── README-DOCKER.md
 ```
 
 ---
@@ -109,6 +139,8 @@ Za pokretanje projekta potrebno je instalirati sledeće alate:
 | MariaDB | 10.6+ |
 
 PHP mora imati omogućene ekstenzije `pdo_mysql` i `mbstring`.
+
+Za pokretanje pomoću Dockera potrebni su samo Docker i Node.js (za `npm run build`); PHP, Python, MariaDB i Nginx rade unutar kontejnera. Detalji su u [README-DOCKER.md](README-DOCKER.md).
 
 ### Instalacija na Ubuntu / Debian
 
@@ -332,6 +364,33 @@ MariaDB mora biti aktivna u pozadini tokom rada svih komponenti.
 
 ---
 
+## Pokretanje pomoću Dockera
+
+Celokupan sistem može da se pokrene u zasebnim kontejnerima, bez ručne instalacije PHP-a, Python-a, MariaDB-a i Nginx-a:
+
+| Kontejner | Uloga |
+|---|---|
+| `web` | Nginx; servira `dist/`, prosleđuje `/api` ka PHP-u i `/gps` ka GPS servisu (uključujući WebSocket) |
+| `php` | PHP-FPM sa REST API-jem |
+| `gps` | Python GPS API i WebSocket |
+| `db` | MariaDB; podaci se čuvaju u Docker volumenu |
+| `certbot` | Let's Encrypt sertifikat i automatska obnova (uključuje se tek nakon prelaska na HTTPS) |
+
+Osnovno pokretanje (HTTP, bez domena):
+
+```bash
+npm ci
+npm run build
+cp .env.docker.example .env
+docker compose up -d --build
+```
+
+Lozinke baze (`DB_PASSWORD`, `DB_ROOT_PASSWORD`) u `.env` fajlu postavljaju se pre prvog pokretanja. Prelazak na domen i HTTPS vrši se komandom `scripts/enable-https.sh DOMEN EMAIL`, gde je `DOMEN` mesto za domen, a `EMAIL` mesto za email adresu.
+
+Kompletno uputstvo (promenljive, HTTPS, demo podaci, simulacija, ažuriranje, rezervne kopije i rešavanje problema) nalazi se u [README-DOCKER.md](README-DOCKER.md).
+
+---
+
 ## Simulacija praćenja uživo
 
 BeoStride poseduje sistem za simulaciju GPS kretanja koji omogućava demonstraciju funkcionalnosti praćenja bez korišćenja stvarnih GPS uređaja.
@@ -397,6 +456,8 @@ ALLOW_SIMULATION=0
 
 Server u produkciji odbija simulirane pozicije. Nakon izmene konfiguracije potrebno je restartovati Python GPS API.
 
+U Docker okruženju simulacija se pokreće unutar `gps` kontejnera, uz `ALLOW_SIMULATION=1` u `.env` fajlu (v. [README-DOCKER.md](README-DOCKER.md)).
+
 ---
 
 ## Postavljanje na produkcioni server
@@ -404,6 +465,8 @@ Server u produkciji odbija simulirane pozicije. Nakon izmene konfiguracije potre
 Sledeća konfiguracija opisuje postavljanje BeoStride platforme na Ubuntu/Debian server koristeći Nginx, MariaDB, PHP-FPM i HTTPS.
 
 Za primer se koristi domen `beostride.example`, koji je potrebno zameniti stvarnim domenom.
+
+Alternativa ručnoj konfiguraciji je Docker postavka, opisana u [README-DOCKER.md](README-DOCKER.md).
 
 > **Napomena:** HTTPS je obavezan za pristup geolokaciji u modernim internet pregledačima, osim na `localhost` adresama.
 
@@ -453,8 +516,10 @@ U produkciji se `seed.sql` ne uvozi, osim ako je namerno potrebno koristiti demo
 Pošto bez seed datoteke ne postoji administratorski nalog, potrebno je kreirati ga kroz registraciju na sajtu, a zatim mu dodeliti administratorsku ulogu:
 
 ```bash
-sudo mariadb beostride -e "UPDATE users SET role='admin' WHERE email='vas@email.rs';"
+sudo mariadb beostride -e "UPDATE users SET role='admin' WHERE email='EMAIL';"
 ```
+
+Oznaka `EMAIL` je mesto za email adresu registrovanog naloga.
 
 Ukoliko se ipak koriste demonstracioni podaci, obavezno ukloniti demo naloge i promeniti sve podrazumevane lozinke.
 
@@ -661,9 +726,27 @@ Lokacija: `backend/python-api/.env`
 | `GEOFENCE_CONSECUTIVE` | Broj uzastopnih očitavanja za aktiviranje alarma |
 | `MAX_ACCURACY` | Maksimalna dozvoljena GPS greška |
 | `MAX_RUNNER_SPEED` | Maksimalna dozvoljena brzina trkača u m/s |
-| `POSITION_MAX_AGE` | Maksimalna starost GPS pozicije |
+| `POSITION_MAX_AGE` | Maksimalna starost GPS pozicije u sekundama (podrazumevano 300); nakon toga pozicija nestaje sa mape |
 
-Nakon izmene PHP ili Python konfiguracije potrebno je restartovati odgovarajući servis kako bi nove vrednosti bile primenjene.
+### Docker okruženje
+
+Lokacija: `.env` (kopija fajla `.env.docker.example`)
+
+| Promenljiva | Opis |
+|---|---|
+| `DOMAIN` | Mesto za domen; koristi se kao `server_name` i za putanju sertifikata |
+| `SITE_URL` | Javna adresa sajta; mora odgovarati adresi u pregledaču |
+| `NGINX_MODE` | `http` ili `https` |
+| `HTTP_PORT`, `HTTPS_PORT` | Portovi na hostu (80 i 443) |
+| `SECURE_COOKIES` | `1` samo kada sajt radi preko HTTPS-a |
+| `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_ROOT_PASSWORD` | Podaci za bazu; lozinke se postavljaju pre prvog pokretanja |
+| `DB_SEED_FILE` | Prazno za čistu bazu ili `./database/seed.sql` za demo podatke |
+| `SESSION_TTL_HOURS`, `LOGIN_RATE_LIMIT` | Trajanje sesije i ograničenje pokušaja prijave |
+| `ALLOW_SIMULATION` | Omogućavanje GPS simulacije (samo za testiranje) |
+
+Podešavanja `php` i `gps` kontejnera stižu iz ovog fajla, pa zasebni `.env` fajlovi u `backend/` nisu potrebni.
+
+Nakon izmene PHP ili Python konfiguracije potrebno je restartovati odgovarajući servis kako bi nove vrednosti bile primenjene (u Docker okruženju: `docker compose up -d`).
 
 ---
 
@@ -792,6 +875,7 @@ Za izračunavanje pešačkih ruta potrebno je koristiti sopstvenu OSRM instancu 
 | HTTP 502 na `/api/` | Proveriti PHP-FPM servis i `fastcgi_pass` konfiguraciju. |
 | HTTP 502 na `/gps/` | Proveriti `beostride-gps` servis i njegove logove. |
 | Prijava prolazi, ali se korisnik odmah odjavljuje | Proveriti `APP_SECURE_COOKIES=1`, HTTPS i korišćenje istog domena za frontend i API. |
+| Problemi u Docker okruženju | Odeljak „Najčešći problemi“ u [README-DOCKER.md](README-DOCKER.md). |
 | Hero fotografija nije prikazana | Postaviti fotografiju u `public/images/hero.jpg` ili promeniti putanju u administratorskom panelu. |
 
 Za pregled GPS servisa:
@@ -815,7 +899,8 @@ Dodatne informacije o razvoju i organizaciji projekta nalaze se u sledećim dato
 | Dokument | Opis |
 |---|---|
 | [Progress.md](Progress.md) | Pregled trenutnog stanja razvoja, implementiranih funkcionalnosti i preostalih zadataka. |
-| [CONTRIBUTING.md](CONTRIBUTING.md) | Struktura projekta, organizacija koda i smernice za doprinos razvoju. |
+| [README-DOCKER.md](README-DOCKER.md) | Pokretanje u Docker kontejnerima, domen i HTTPS, demo podaci, simulacija, ažuriranje, rezervne kopije i rešavanje problema. |
+| [CONTRIBUTING.md](CONTRIBUTING.md) | Struktura projekta (uključujući Docker fajlove), organizacija koda i smernice za doprinos razvoju. |
 | [LICENSE](LICENSE) | MIT licenca. |
 
 ---
